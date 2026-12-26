@@ -55,19 +55,15 @@ async function readRequest(request) {
   }
 }
 
-async function convert(request, response) {
+async function readDocumentRequest(request) {
   const body = await readRequest(request);
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new RequestError(400, 'The request body must be a JSON object.');
   }
 
-  const { sourceFormat, targetFormat, input, xsd = '' } = body;
-  if (!formats.has(sourceFormat) || !formats.has(targetFormat) ||
-      (sourceFormat === 'xml') === (targetFormat === 'xml')) {
-    throw new RequestError(400, 'Choose XML to JSON, JSON to XML, XML to YAML, or YAML to XML.');
-  }
+  const { input, xsd = '' } = body;
   if (typeof input !== 'string' || !input.trim()) {
-    throw new RequestError(400, 'Enter a document to convert.');
+    throw new RequestError(400, 'Enter a document.');
   }
   if (typeof xsd !== 'string') {
     throw new RequestError(400, 'The XSD must be provided as text.');
@@ -75,11 +71,27 @@ async function convert(request, response) {
   if (Buffer.byteLength(input) > maxDocumentBytes || Buffer.byteLength(xsd) > maxDocumentBytes) {
     throw new RequestError(413, 'The document and XSD must each be 1 MiB or smaller.');
   }
+  return { ...body, xsd };
+}
+
+async function convert(request, response) {
+  const { sourceFormat, targetFormat, input, xsd, representation = 'tree' } =
+    await readDocumentRequest(request);
+  if (!formats.has(sourceFormat) || !formats.has(targetFormat) || sourceFormat === targetFormat) {
+    throw new RequestError(400, 'Choose two different formats from XML, JSON, and YAML.');
+  }
+  if (representation !== 'tree' && representation !== 'compact') {
+    throw new RequestError(400, 'Choose a tree or compact representation.');
+  }
 
   const validated = Boolean(xsd.trim());
+  if (validated && sourceFormat !== 'xml' && targetFormat !== 'xml') {
+    throw new RequestError(400, 'XSD validation requires an XML input or output.');
+  }
+
   let output;
   try {
-    const result = convertDocument(sourceFormat, targetFormat, input);
+    const result = convertDocument(sourceFormat, targetFormat, input, representation);
     output = result.output;
     if (validated) await validateXml(result.xml, xsd);
   } catch (error) {
@@ -88,6 +100,24 @@ async function convert(request, response) {
 
   sendJson(response, 200, { output, validated });
 }
+
+async function validate(request, response) {
+  const { input, xsd } = await readDocumentRequest(request);
+  if (!xsd.trim()) throw new RequestError(400, 'Enter an XSD schema to validate the XML.');
+
+  try {
+    await validateXml(input, xsd);
+  } catch (error) {
+    throw new RequestError(422, error.message);
+  }
+
+  sendJson(response, 200, { validated: true });
+}
+
+const apiRoutes = new Map([
+  ['/api/convert', convert],
+  ['/api/validate', validate],
+]);
 
 async function handleRequest(request, response) {
   response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -105,13 +135,14 @@ async function handleRequest(request, response) {
 
   try {
     const pathname = new URL(request.url, 'http://localhost').pathname;
-    if (pathname === '/api/convert') {
+    const apiRoute = apiRoutes.get(pathname);
+    if (apiRoute) {
       if (request.method === 'POST') {
-        await convert(request, response);
+        await apiRoute(request, response);
         return;
       }
       response.setHeader('Allow', 'POST');
-      throw new RequestError(405, 'Use POST for conversions.');
+      throw new RequestError(405, 'Use POST for this endpoint.');
     }
 
     const file = staticFiles.get(pathname);

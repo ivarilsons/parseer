@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131b">
-  <meta name="description" content="Convert XML to and from JSON and YAML, with optional XSD validation.">
+  <meta name="description" content="Convert between XML, JSON and YAML, with optional XSD validation.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
@@ -14,6 +14,7 @@
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-reverse" viewBox="0 0 24 24"><path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v14M3 4h4c2 0 4 1 5 3 1-2 3-3 5-3h4v14h-4c-2 0-4 1-5 3-1-2-3-3-5-3H3z"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
@@ -44,7 +45,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div class="hero-pattern" aria-hidden="true"></div>
       <h1 id="page-title">Convert XML, <span>JSON</span> &amp; <span>YAML</span></h1>
-      <p>Transform XML documents in both directions and validate them against an XSD schema.</p>
+      <p>Convert between all three formats and check XML documents against an XSD schema.</p>
     </section>
 
     <form id="converter">
@@ -67,8 +68,29 @@
             <input type="radio" name="direction" value="yaml:xml" aria-label="YAML to XML">
             <span class="direction-label"><span class="format format-yaml">YAML</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-xml">XML</span></span>
           </label>
+          <label class="direction-option">
+            <input type="radio" name="direction" value="json:yaml" aria-label="JSON to YAML">
+            <span class="direction-label"><span class="format format-json">JSON</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-yaml">YAML</span></span>
+          </label>
+          <label class="direction-option">
+            <input type="radio" name="direction" value="yaml:json" aria-label="YAML to JSON">
+            <span class="direction-label"><span class="format format-yaml">YAML</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-json">JSON</span></span>
+          </label>
         </div>
       </fieldset>
+
+      <div class="conversion-settings">
+        <label class="representation-control" id="representation-control">
+          <span>XML mapping</span>
+          <select id="representation">
+            <option value="compact" selected>Compact</option>
+            <option value="tree">XML tree</option>
+          </select>
+        </label>
+        <button type="button" id="reverse-button" class="button button-quiet reverse-button" title="Reverse formats and use the current output as input">
+          <svg class="icon"><use href="#i-reverse"/></svg><span>Reverse</span>
+        </button>
+      </div>
 
       <div class="editor-grid">
         <section class="editor-panel" aria-labelledby="source-label">
@@ -154,6 +176,14 @@
             </div>
           </div>
           <textarea id="schema" class="schema-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Paste an XSD schema here or upload a .xsd file"></textarea>
+          <div class="schema-actions">
+            <button type="button" id="schema-demo" class="button button-quiet" title="Load a matching document and XSD schema">
+              <svg class="icon"><use href="#i-file"/></svg><span>Load matching demo</span>
+            </button>
+            <button type="button" id="validate-button" class="button button-secondary">
+              <svg class="icon"><use href="#i-check"/></svg><span id="validate-text">Validate XML</span>
+            </button>
+          </div>
         </div>
       </details>
 
@@ -181,14 +211,29 @@
         </button>
       </form>
     </div>
-    <p>JSON and YAML represent the XML document as a single root element. Each element has a <code>name</code>, optional <code>attributes</code>, and optional <code>children</code>.</p>
-    <p>Children appear in document order. Use strings for text and objects for nested elements. Keep attribute values as strings.</p>
+    <p><strong>Compact</strong> uses the root element name as the top-level key. Prefix attributes with <code>@</code> and use arrays for repeated elements. Use <code>#text</code> for text alongside attributes and <code>#content</code> when text and elements are interleaved or sibling order needs to be explicit.</p>
     <div class="guide-example">
       <p>XML</p>
       <pre>&lt;book id="101"&gt;&lt;title&gt;Field Notes&lt;/title&gt;&lt;/book&gt;</pre>
     </div>
     <div class="guide-example">
-      <p>JSON</p>
+      <p>Compact JSON</p>
+      <pre>{
+  "book": {
+    "@id": "101",
+    "title": "Field Notes"
+  }
+}</pre>
+    </div>
+    <div class="guide-example">
+      <p>Compact YAML</p>
+      <pre>book:
+  '@id': "101"
+  title: Field Notes</pre>
+    </div>
+    <p><strong>XML tree</strong> represents each element with a <code>name</code>, optional <code>attributes</code> and ordered <code>children</code>. Use strings for text and attribute values.</p>
+    <div class="guide-example">
+      <p>XML tree JSON</p>
       <pre>{
   "name": "book",
   "attributes": { "id": "101" },
@@ -197,17 +242,7 @@
   ]
 }</pre>
     </div>
-    <div class="guide-example">
-      <p>YAML</p>
-      <pre>name: book
-attributes:
-  id: "101"
-children:
-  - name: title
-    children:
-      - Field Notes</pre>
-    </div>
-    <p>Add an XSD schema to validate the XML used in the conversion.</p>
+    <p>Add an XSD schema to check XML while converting, or select <strong>Validate XML</strong> to check an XML input or result by itself.</p>
   </dialog>
 </body>
 </html>
