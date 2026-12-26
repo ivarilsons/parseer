@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <meta name="description" content="Convert XML to and from JSON and YAML, with optional XSD validation.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <title>Parseer · XML Converter</title>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v14M3 4h4c2 0 4 1 5 3 1-2 3-3 5-3h4v14h-4c-2 0-4 1-5 3-1-2-3-3-5-3H3z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7m-12 4h8m-8 3h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-8V5l-7-3-7 3v9c0 5 7 8 7 8Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M10 4H8a2 2 0 0 0-2 2v4c0 1-1 2-2 2 1 0 2 1 2 2v4a2 2 0 0 0 2 2h2m4-16h2a2 2 0 0 1 2 2v4c0 1 1 2 2 2-1 0-2 1-2 2v4a2 2 0 0 1-2 2h-2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container topbar">
+      <div class="wordmark">
+        <span class="brand-icon"><svg class="icon"><use href="#i-code"/></svg></span>
+        <span>Parseer<span class="brand-period">.</span></span>
+      </div>
+      <button type="button" id="guide-button" class="button button-quiet guide-button" aria-haspopup="dialog">
+        <svg class="icon"><use href="#i-book"/></svg><span>Format guide</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container workbench">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <h1 id="page-title">Convert XML, <span>JSON</span> &amp; <span>YAML</span></h1>
+      <p>Transform XML documents in both directions and validate them against an XSD schema.</p>
+    </section>
+
+    <form id="converter">
+      <fieldset class="directions">
+        <legend>Conversion direction</legend>
+        <div class="direction-grid">
+          <label class="direction-option">
+            <input type="radio" name="direction" value="xml:json" aria-label="XML to JSON" checked>
+            <span class="direction-label"><span class="format format-xml">XML</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-json">JSON</span></span>
+          </label>
+          <label class="direction-option">
+            <input type="radio" name="direction" value="json:xml" aria-label="JSON to XML">
+            <span class="direction-label"><span class="format format-json">JSON</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-xml">XML</span></span>
+          </label>
+          <label class="direction-option">
+            <input type="radio" name="direction" value="xml:yaml" aria-label="XML to YAML">
+            <span class="direction-label"><span class="format format-xml">XML</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-yaml">YAML</span></span>
+          </label>
+          <label class="direction-option">
+            <input type="radio" name="direction" value="yaml:xml" aria-label="YAML to XML">
+            <span class="direction-label"><span class="format format-yaml">YAML</span><svg class="icon"><use href="#i-arrow"/></svg><span class="format format-xml">XML</span></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="editor-grid">
+        <section class="editor-panel" aria-labelledby="source-label">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <label id="source-label" for="source">Input</label>
+              <span id="source-format" class="format format-xml">XML</span>
+            </div>
+            <div class="panel-actions">
+              <input type="file" id="source-file" accept=".xml,application/xml,text/xml" hidden>
+              <button type="button" id="source-upload" class="button button-quiet" title="Upload input file">
+                <svg class="icon"><use href="#i-upload"/></svg><span>Upload</span>
+              </button>
+              <button type="button" id="example-button" class="button button-quiet" title="Load an example">
+                <svg class="icon"><use href="#i-file"/></svg><span>Example</span>
+              </button>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="editor-gutter" aria-hidden="true"><pre id="source-lines">1</pre></div>
+            <div class="editor-body">
+              <pre class="editor-highlight" id="source-highlight" aria-hidden="true"></pre>
+              <textarea id="source" class="editor-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Paste XML here or upload a file"></textarea>
+            </div>
+          </div>
+          <div class="panel-footer"><span id="source-count">0 lines</span><span>UTF-8</span></div>
+        </section>
+
+        <section class="editor-panel" aria-labelledby="output-label">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <label id="output-label" for="output">Output</label>
+              <span id="output-format" class="format format-json">JSON</span>
+            </div>
+            <div class="panel-actions">
+              <button type="button" id="copy-button" class="button button-quiet" disabled>
+                <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+              </button>
+              <button type="button" id="download-button" class="button button-quiet" disabled>
+                <svg class="icon"><use href="#i-download"/></svg><span>Download</span>
+              </button>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="editor-gutter" aria-hidden="true"><pre id="output-lines">1</pre></div>
+            <div class="editor-body">
+              <pre class="editor-highlight" id="output-highlight" aria-hidden="true"></pre>
+              <textarea id="output" class="editor-input" aria-describedby="output-empty" spellcheck="false" wrap="off" readonly></textarea>
+              <div class="empty-output" id="output-empty">
+                <span class="empty-icon"><svg class="icon"><use href="#i-braces"/></svg></span>
+                <span>Your converted document will appear here.</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel-footer"><span id="output-count">0 lines</span><span>UTF-8</span></div>
+        </section>
+      </div>
+
+      <details class="schema-panel" id="schema-panel">
+        <summary>
+          <span class="schema-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <span class="schema-label">
+            <span class="schema-title">XSD validation</span>
+            <span class="schema-description" id="schema-description">Validate the input XML against a schema.</span>
+          </span>
+          <span class="optional" id="schema-state">Optional</span>
+          <svg class="icon schema-chevron"><use href="#i-chevron"/></svg>
+        </summary>
+        <div class="schema-content">
+          <div class="schema-toolbar">
+            <label for="schema">Schema (XSD)</label>
+            <div class="panel-actions">
+              <input type="file" id="schema-file" accept=".xsd,application/xml,text/xml" hidden>
+              <button type="button" id="schema-upload" class="button button-quiet">
+                <svg class="icon"><use href="#i-upload"/></svg><span>Upload</span>
+              </button>
+              <button type="button" id="schema-example" class="button button-quiet">
+                <svg class="icon"><use href="#i-file"/></svg><span>Example</span>
+              </button>
+              <button type="button" id="schema-clear" class="button button-quiet" disabled>
+                <svg class="icon"><use href="#i-x"/></svg><span>Remove</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="schema" class="schema-input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Paste an XSD schema here or upload a .xsd file"></textarea>
+        </div>
+      </details>
+
+      <div class="action-row">
+        <div id="status" class="status" role="status" aria-live="polite" data-state="ready">
+          <svg class="icon"><use id="status-icon" href="#i-check"/></svg>
+          <span id="status-text">Ready to convert</span>
+        </div>
+        <div class="main-actions">
+          <button type="button" id="clear-button" class="button button-secondary">Clear input</button>
+          <button type="submit" id="convert-button" class="button button-primary" title="Ctrl or Command + Enter to convert">
+            <svg class="icon"><use href="#i-zap"/></svg><span id="convert-text">Convert to JSON</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-heading">
+      <h2 id="guide-title">Format guide</h2>
+      <form method="dialog">
+        <button class="button button-quiet icon-button" aria-label="Close format guide">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </form>
+    </div>
+    <p>JSON and YAML represent the XML document as a single root element. Each element has a <code>name</code>, optional <code>attributes</code>, and optional <code>children</code>.</p>
+    <p>Children appear in document order. Use strings for text and objects for nested elements. Keep attribute values as strings.</p>
+    <div class="guide-example">
+      <p>XML</p>
+      <pre>&lt;book id="101"&gt;&lt;title&gt;Field Notes&lt;/title&gt;&lt;/book&gt;</pre>
+    </div>
+    <div class="guide-example">
+      <p>JSON</p>
+      <pre>{
+  "name": "book",
+  "attributes": { "id": "101" },
+  "children": [
+    { "name": "title", "children": ["Field Notes"] }
+  ]
+}</pre>
+    </div>
+    <div class="guide-example">
+      <p>YAML</p>
+      <pre>name: book
+attributes:
+  id: "101"
+children:
+  - name: title
+    children:
+      - Field Notes</pre>
+    </div>
+    <p>Add an XSD schema to validate the XML used in the conversion.</p>
+  </dialog>
+</body>
+</html>
